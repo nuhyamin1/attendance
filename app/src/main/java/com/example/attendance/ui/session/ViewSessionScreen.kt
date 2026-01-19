@@ -32,6 +32,19 @@ fun ViewSessionScreen(
     val context = LocalContext.current
     val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy 'at' HH:mm", Locale.getDefault()) }
     
+    // Determine if session is truly active (not just isActive flag, but also not expired)
+    val isSessionActive = session?.let {
+        it.isActive && it.expiresAt.toDate().time > System.currentTimeMillis()
+    } ?: false
+    
+    // Determine the status label
+    val sessionStatus = when {
+        session == null -> "Loading"
+        !session.isActive -> "Ended"
+        session.expiresAt.toDate().time <= System.currentTimeMillis() -> "Expired"
+        else -> "Active"
+    }
+    
     Scaffold(
         topBar = {
             TopAppBar(
@@ -64,7 +77,7 @@ fun ViewSessionScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (session.isActive) 
+                        containerColor = if (isSessionActive) 
                             MaterialTheme.colorScheme.primaryContainer 
                         else 
                             MaterialTheme.colorScheme.surfaceVariant
@@ -77,7 +90,11 @@ fun ViewSessionScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (session.isActive) "Session Active" else "Session Ended",
+                                text = when (sessionStatus) {
+                                    "Active" -> "Session Active"
+                                    "Expired" -> "Session Expired"
+                                    else -> "Session Ended"
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -86,15 +103,16 @@ fun ViewSessionScreen(
                                 onClick = {},
                                 label = { 
                                     Text(
-                                        if (session.isActive) "Active" else "Ended",
+                                        sessionStatus,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 },
                                 colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = if (session.isActive)
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                                    else
-                                        MaterialTheme.colorScheme.surfaceVariant
+                                    containerColor = when (sessionStatus) {
+                                        "Active" -> MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                                        "Expired" -> MaterialTheme.colorScheme.error.copy(alpha = 0.2f)
+                                        else -> MaterialTheme.colorScheme.surfaceVariant
+                                    }
                                 )
                             )
                         }
@@ -108,7 +126,7 @@ fun ViewSessionScreen(
                         )
                         
                         // Show share button if session is active
-                        if (session.isActive && shareLink != null) {
+                        if (isSessionActive && shareLink != null) {
                             Spacer(modifier = Modifier.height(12.dp))
                             
                             Button(
@@ -175,12 +193,12 @@ fun ViewSessionScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = if (session.isActive) "👀" else "📭",
+                                text = if (isSessionActive) "👀" else "📭",
                                 style = MaterialTheme.typography.displayMedium
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = if (session.isActive) "Waiting for students..." else "No students attended",
+                                text = if (isSessionActive) "Waiting for students..." else "No students attended",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
