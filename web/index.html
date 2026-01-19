@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Loading State -->
+        <div id="loading" class="card">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+
+        <!-- Sign In State -->
+        <div id="signin" class="card hidden">
+            <div class="icon">📋</div>
+            <h1>Mark Attendance</h1>
+            <p class="subtitle" id="className"></p>
+            <p class="description">Sign in with your Google account to mark your attendance</p>
+            <button id="signinBtn" class="btn-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Sign in with Google
+            </button>
+        </div>
+
+        <!-- Success State -->
+        <div id="success" class="card hidden">
+            <div class="icon success">✅</div>
+            <h1>Attendance Marked!</h1>
+            <p id="statusText" class="status-badge present">Present</p>
+            <p class="description">You have been marked as present for this class.</p>
+            <p id="studentInfo" class="student-info"></p>
+        </div>
+
+        <!-- Late State -->
+        <div id="late" class="card hidden">
+            <div class="icon warning">⚠️</div>
+            <h1>Marked as Late</h1>
+            <p class="status-badge late">Late</p>
+            <p class="description">You're within the grace period. Your attendance has been recorded as late.</p>
+            <p id="lateStudentInfo" class="student-info"></p>
+        </div>
+
+        <!-- Already Marked State -->
+        <div id="already" class="card hidden">
+            <div class="icon">📝</div>
+            <h1>Already Marked</h1>
+            <p class="description">You have already marked your attendance for this session.</p>
+        </div>
+
+        <!-- Expired State -->
+        <div id="expired" class="card hidden">
+            <div class="icon error">❌</div>
+            <h1>Session Expired</h1>
+            <p class="description">This attendance link has expired. Please ask your teacher for a new link.</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error" class="card hidden">
+            <div class="icon error">⚠️</div>
+            <h1>Something went wrong</h1>
+            <p id="errorMessage" class="description"></p>
+            <button id="retryBtn" class="btn-secondary">Try Again</button>
+        </div>
+
+        <!-- Invalid Link State -->
+        <div id="invalid" class="card hidden">
+            <div class="icon error">🔗</div>
+            <h1>Invalid Link</h1>
+            <p class="description">This attendance link is not valid. Please check the link and try again.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

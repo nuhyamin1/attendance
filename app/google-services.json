@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "987135484433",
+    "project_id": "attendance-ed315",
+    "storage_bucket": "attendance-ed315.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:987135484433:android:cd232ab497192218b007b0",
+        "android_client_info": {
+          "package_name": "com.example.attendance"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "987135484433-ddtqoe93up7sc7bkaqb2d9n32gr4hnrt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.attendance",
+            "certificate_hash": "2ce74d35d466ca732e007cd9d5ff3d145de4aee4"
+          }
+        },
+        {
+          "client_id": "987135484433-dnua3gk14c1cikdsb1b3csjikds9kcp5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuCQprXKXEhMvD71ISDiPhenwiOrNk30I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "987135484433-dnua3gk14c1cikdsb1b3csjikds9kcp5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
