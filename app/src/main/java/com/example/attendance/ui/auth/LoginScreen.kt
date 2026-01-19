@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
 import com.example.attendance.ui.theme.AttendanceTheme
 
 @Composable
@@ -55,7 +56,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(32.dp))
             
             Text(
-                text = "Attendance",
+                text = stringResource(id = com.example.attendance.R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground

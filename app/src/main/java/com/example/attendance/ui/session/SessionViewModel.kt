@@ -125,6 +125,41 @@ class SessionViewModel(
         _uiState.update { it.copy(currentSession = null, shareLink = null, attendanceRecords = emptyList()) }
     }
     
+    fun loadExistingSession(sessionId: String, webAppUrl: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            
+            val session = sessionRepository.getSessionById(sessionId)
+            if (session != null) {
+                val link = "$webAppUrl?s=${session.id}"
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false,
+                        currentSession = session,
+                        shareLink = if (session.isActive) link else null
+                    ) 
+                }
+                watchAttendance(session.id)
+            } else {
+                _uiState.update { it.copy(isLoading = false, error = "Session not found") }
+            }
+        }
+    }
+    
+    fun deleteSession(sessionId: String) {
+        viewModelScope.launch {
+            sessionRepository.deleteSession(sessionId)
+        }
+    }
+    
+    fun deleteAllSessions() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            sessionRepository.deleteAllSessions()
+            _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+    
     fun clearError() {
         _uiState.update { it.copy(error = null) }
     }

@@ -13,7 +13,36 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlin.math.roundToInt
+
+// Duration options in minutes
+val DURATION_OPTIONS = listOf(
+    5 to "5 min",
+    10 to "10 min",
+    15 to "15 min",
+    30 to "30 min",
+    60 to "1 hour",
+    120 to "2 hours",
+    360 to "6 hours",
+    720 to "12 hours",
+    1440 to "1 day",
+    2880 to "2 days",
+    4320 to "3 days",
+    10080 to "7 days",
+    -1 to "Unlimited"
+)
+
+val GRACE_OPTIONS = listOf(
+    0 to "None",
+    5 to "5 min",
+    10 to "10 min",
+    15 to "15 min",
+    30 to "30 min",
+    60 to "1 hour",
+    120 to "2 hours",
+    360 to "6 hours",
+    720 to "12 hours",
+    1440 to "1 day"
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,27 +66,24 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(24.dp))
         
         // Link Duration
-        SettingsSlider(
+        SettingsDropdown(
             icon = Icons.Default.Timer,
             title = "Link Duration",
-            value = uiState.linkDuration,
-            valueLabel = "${uiState.linkDuration} minutes",
-            range = 5f..60f,
-            steps = 10,
+            subtitle = "How long the attendance link stays active",
+            options = DURATION_OPTIONS,
+            selectedValue = uiState.linkDuration,
             onValueChange = { viewModel.setLinkDuration(it) }
         )
         
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         
         // Grace Period
-        SettingsSlider(
+        SettingsDropdown(
             icon = Icons.Default.TimerOff,
             title = "Grace Period",
             subtitle = "Extra time after expiry (students marked as 'Late')",
-            value = uiState.gracePeriod,
-            valueLabel = "${uiState.gracePeriod} minutes",
-            range = 0f..30f,
-            steps = 5,
+            options = GRACE_OPTIONS,
+            selectedValue = uiState.gracePeriod,
             onValueChange = { viewModel.setGracePeriod(it) }
         )
         
@@ -78,17 +104,20 @@ fun SettingsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsSlider(
+fun SettingsDropdown(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     subtitle: String? = null,
-    value: Int,
-    valueLabel: String,
-    range: ClosedFloatingPointRange<Float>,
-    steps: Int,
+    options: List<Pair<Int, String>>,
+    selectedValue: Int,
     onValueChange: (Int) -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedLabel = options.find { it.first == selectedValue }?.second 
+        ?: options.first().second
+    
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -98,48 +127,64 @@ fun SettingsSlider(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        icon, 
-                        null, 
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
+                Icon(
+                    icon, 
+                    null, 
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
+                    subtitle?.let {
                         Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        subtitle?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
-                Text(
-                    text = valueLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
             }
             
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             
-            Slider(
-                value = value.toFloat(),
-                onValueChange = { onValueChange(it.roundToInt()) },
-                valueRange = range,
-                steps = steps
-            )
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = !expanded }
+            ) {
+                OutlinedTextField(
+                    value = selectedLabel,
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(),
+                    colors = OutlinedTextFieldDefaults.colors()
+                )
+                
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    options.forEach { (value, label) ->
+                        DropdownMenuItem(
+                            text = { Text(label) },
+                            onClick = {
+                                onValueChange(value)
+                                expanded = false
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                        )
+                    }
+                }
+            }
         }
     }
 }

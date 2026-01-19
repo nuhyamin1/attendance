@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Attendance"
+rootProject.name = "Absensi AFF"
 include(":app")

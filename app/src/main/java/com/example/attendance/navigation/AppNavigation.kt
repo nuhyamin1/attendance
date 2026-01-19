@@ -28,6 +28,7 @@ import com.example.attendance.ui.session.CreateSessionScreen
 import com.example.attendance.ui.session.SessionHistoryScreen
 import com.example.attendance.ui.session.SessionViewModel
 import com.example.attendance.ui.session.SessionViewModelFactory
+import com.example.attendance.ui.session.ViewSessionScreen
 import com.example.attendance.ui.settings.SettingsScreen
 
 sealed class Screen(val route: String) {
@@ -38,6 +39,9 @@ sealed class Screen(val route: String) {
     object CreateSession : Screen("session/{classId}/{className}") {
         fun createRoute(classId: String, className: String) = 
             "session/$classId/${java.net.URLEncoder.encode(className, "UTF-8")}"
+    }
+    object ViewSession : Screen("view_session/{sessionId}") {
+        fun createRoute(sessionId: String) = "view_session/$sessionId"
     }
 }
 
@@ -129,10 +133,16 @@ fun AppNavigation() {
                 
                 SessionHistoryScreen(
                     sessions = sessionUiState.allSessions,
+                    isLoading = sessionUiState.isLoading,
                     onSessionClick = { session ->
-                        navController.navigate(
-                            Screen.CreateSession.createRoute(session.classId, session.className)
-                        )
+                        // Navigate to view existing session
+                        navController.navigate(Screen.ViewSession.createRoute(session.id))
+                    },
+                    onDeleteSession = { sessionId ->
+                        sessionViewModel.deleteSession(sessionId)
+                    },
+                    onDeleteAllSessions = {
+                        sessionViewModel.deleteAllSessions()
                     }
                 )
             }
@@ -148,6 +158,7 @@ fun AppNavigation() {
                 )
             }
             
+            // Create new session
             composable(
                 route = Screen.CreateSession.route,
                 arguments = listOf(
@@ -175,6 +186,37 @@ fun AppNavigation() {
                     onCreateSession = { 
                         sessionViewModel.createSession(selectedClass, WEB_APP_URL) 
                     },
+                    onEndSession = { 
+                        sessionUiState.currentSession?.let { 
+                            sessionViewModel.endSession(it.id) 
+                        }
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            
+            // View existing session (from History)
+            composable(
+                route = Screen.ViewSession.route,
+                arguments = listOf(
+                    navArgument("sessionId") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val sessionId = backStackEntry.arguments?.getString("sessionId") ?: ""
+                
+                val sessionViewModel: SessionViewModel = viewModel(factory = SessionViewModelFactory(context))
+                val sessionUiState by sessionViewModel.uiState.collectAsState()
+                
+                // Load the session when entering this screen
+                LaunchedEffect(sessionId) {
+                    sessionViewModel.loadExistingSession(sessionId, WEB_APP_URL)
+                }
+                
+                ViewSessionScreen(
+                    session = sessionUiState.currentSession,
+                    attendanceRecords = sessionUiState.attendanceRecords,
+                    shareLink = sessionUiState.shareLink,
+                    isLoading = sessionUiState.isLoading,
                     onEndSession = { 
                         sessionUiState.currentSession?.let { 
                             sessionViewModel.endSession(it.id) 

@@ -66,7 +66,7 @@ fun CreateSessionScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Ready to take attendance?",
+                            text = "Siap untuk mencatatkan kehadiran?",
                             style = MaterialTheme.typography.titleLarge
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -145,7 +145,7 @@ fun CreateSessionScreen(
                             ) {
                                 Icon(Icons.Default.Share, null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Share Attendance Link")
+                                Text("Bagikan Link Absensi")
                             }
                         }
                         
@@ -174,7 +174,7 @@ fun CreateSessionScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Attendance",
+                        text = "Daftar Hadir",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )

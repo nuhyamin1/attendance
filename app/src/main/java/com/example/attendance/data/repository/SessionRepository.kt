@@ -97,7 +97,12 @@ class SessionRepository {
             val userId = auth.currentUser?.uid ?: throw Exception("Not authenticated")
             
             val now = Date()
-            val expiresAt = Date(now.time + durationMinutes * 60 * 1000L)
+            // Handle unlimited duration (-1) by setting expiry to 100 years in the future
+            val expiresAt = if (durationMinutes == -1) {
+                Date(now.time + 100L * 365 * 24 * 60 * 60 * 1000L)
+            } else {
+                Date(now.time + durationMinutes * 60 * 1000L)
+            }
             val graceExpiresAt = Date(expiresAt.time + gracePeriodMinutes * 60 * 1000L)
             
             val session = Session(
@@ -120,6 +125,38 @@ class SessionRepository {
     suspend fun endSession(sessionId: String): Result<Unit> {
         return try {
             sessionsCollection.document(sessionId).update("isActive", false).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    suspend fun deleteSession(sessionId: String): Result<Unit> {
+        return try {
+            // Delete attendance records first
+            val attendanceRef = firestore.collection("attendance").document(sessionId)
+            val records = attendanceRef.collection("records").get().await()
+            for (doc in records.documents) {
+                doc.reference.delete().await()
+            }
+            attendanceRef.delete().await()
+            
+            // Then delete the session
+            sessionsCollection.document(sessionId).delete().await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    suspend fun deleteAllSessions(): Result<Unit> {
+        return try {
+            val userId = auth.currentUser?.uid ?: throw Exception("Not authenticated")
+            val sessions = sessionsCollection.whereEqualTo("teacherId", userId).get().await()
+            
+            for (sessionDoc in sessions.documents) {
+                deleteSession(sessionDoc.id)
+            }
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
