@@ -200,20 +200,28 @@ fun SessionHistoryCard(
                 )
             }
             
+            // Determine the status label based on isActive and expiresAt
+            val sessionStatus = when {
+                !session.isActive -> "Ended"
+                session.expiresAt.toDate().time <= System.currentTimeMillis() -> "Expired"
+                else -> "Active"
+            }
+            
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AssistChip(
                     onClick = {},
                     label = { 
                         Text(
-                            if (session.isActive) "Active" else "Ended",
+                            sessionStatus,
                             style = MaterialTheme.typography.labelSmall
                         )
                     },
                     colors = AssistChipDefaults.assistChipColors(
-                        containerColor = if (session.isActive)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else
-                            MaterialTheme.colorScheme.surfaceVariant
+                        containerColor = when (sessionStatus) {
+                            "Active" -> MaterialTheme.colorScheme.primaryContainer
+                            "Expired" -> MaterialTheme.colorScheme.errorContainer
+                            else -> MaterialTheme.colorScheme.surfaceVariant
+                        }
                     )
                 )
                 
